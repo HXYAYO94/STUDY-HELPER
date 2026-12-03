@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12161a">
+<title>Study Helper</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#12161a; --card:#1b2127; --line:#2a323a;
+    --txt:#eef2f5; --sub:#8fa0ad; --accent:#7fd1ae; --accent2:#3e9e78;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 90px);
+    max-width:560px;margin:0 auto;
+  }
+  h1{font-size:17px;font-weight:600;margin:0 0 14px}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+  .label{color:var(--sub);font-size:12px;margin-bottom:8px}
+  .timer{
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+    font-size:56px;line-height:1;text-align:center;letter-spacing:2px;
+    font-weight:600;margin:6px 0 4px;
+  }
+  .timer.small{font-size:34px}
+  .phase{text-align:center;color:var(--accent);font-size:13px;margin-bottom:14px}
+  .row{display:flex;gap:8px;margin-top:8px}
+  button{
+    flex:1;border:0;border-radius:12px;padding:13px 4px;
+    background:#232b33;color:var(--txt);font-size:15px;font-weight:500;
+  }
+  button:active{background:#2d3742}
+  button.primary{background:var(--accent2);color:#08120d;font-weight:600}
+  button.ghost{background:transparent;border:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:#232b33;border-radius:12px;padding:12px 6px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--sub)}
+  .rank{display:flex;align-items:center;padding:10px 12px;border-radius:12px;background:#232b33;margin-top:8px}
+  .rank.me{background:#1f2a24;outline:1px solid #2f6b52}
+  .rank .no{width:26px;color:var(--sub);font-size:13px}
+  .rank .nm{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank .pt{font-size:16px;font-weight:600;color:var(--accent)}
+  input{
+    width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);
+    background:#161c22;color:var(--txt);font-size:16px
+  }
+  .seg{display:flex;gap:6px;margin:10px 0}
+  .seg button{flex:1;font-size:13px;padding:9px 0;background:#232b33}
+  .seg button.on{background:var(--accent2);color:#08120d;font-weight:600}
+  .hint{color:var(--sub);font-size:12px;line-height:1.5;margin-top:8px}
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;display:flex;
+    background:rgba(18,22,26,.96);border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabs a{flex:1;text-align:center;padding:12px 0;color:var(--sub);text-decoration:none;font-size:13px}
+  .tabs a.on{color:var(--accent)}
+  .page{display:none}
+  .page.on{display:block}
+</style>
+</head>
+<body>
+<h1>Study Helper 网页版</h1>
+
+<div id="p-study" class="page on">
+  <div class="card">
+    <div class="phase" id="phase">准备开始</div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="row">
+      <button class="ghost" onclick="setLen(15)">15 分</button>
+      <button class="ghost" onclick="setLen(25)">25 分</button>
+      <button class="ghost" onclick="setLen(45)">45 分</button>
+    </div>
+    <div class="row">
+      <button class="primary" id="btnMain" onclick="toggle()">开始学习</button>
+      <button onclick="resetTimer()">重置</button>
+    </div>
+    <div class="hint">离开这个页面就不计时；**离开超过 10 秒，本轮作废**（不计分）。<br>
+网页版拦不住别的 App（iOS 也一样），真正的拦截在安卓 APK 里；iPhone 同学可以配合系统「屏幕使用时间」一起用。</div>
+  </div>
+
+  <div class="card">
+    <div class="label">今天</div>
+    <div class="grid">
+      <div class="stat"><b id="sMin">0</b><span>分钟</span></div>
+      <div class="stat"><b id="sPomo">0</b><span>番茄</span></div>
+      <div class="stat"><b id="sPts">0</b><span>积分</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="p-rank" class="page">
+  <div class="card">
+    <div class="label">本周积分榜 · 房间 class3</div>
+    <div class="seg">
+      <button class="on" data-p="D" onclick="setPeriod('D',this)">今日</button>
+      <button data-p="W" onclick="setPeriod('W',this)">本周</button>
+      <button data-p="M" onclick="setPeriod('M',this)">本月</button>
+    </div>
+    <div id="rankList"><div class="hint">点下面的按钮刷新</div></div>
+    <div class="row">
+      <button class="primary" onclick="loadRank()">刷新榜单</button>
+    </div>
+    <div class="hint" id="rankMsg"></div>
+  </div>
+</div>
+
+<div id="p-me" class="page">
+  <div class="card">
+    <div class="label">账号（用于排行榜，密码只在本地保存）</div>
+    <input id="accUser" placeholder="账号名" autocomplete="username">
+    <div style="height:8px"></div>
+    <input id="accPass" type="password" placeholder="密码" autocomplete="current-password">
+    <div class="row">
+      <button class="primary" onclick="login()">登录</button>
+      <button onclick="logout()">退出</button>
+    </div>
+    <div class="hint" id="accMsg"></div>
+  </div>
+  <div class="card">
+    <div class="label">关于</div>
+    <div class="hint">这是 Study Helper 的网页版，给 iPhone 同学用。<br>
+    安卓同学请装 APK，那边才有真正的短视频拦截。</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="#" class="on" onclick="tab(0,this);return false">学习</a>
+  <a href="#" onclick="tab(1,this);return false">排行</a>
+  <a href="#" onclick="tab(2,this);return false">我的</a>
+</div>
+
+<script>
+const CFG={ep:"https://sgp.cloud.appwrite.io/v1",proj:"6b116faa0035fcc99545",
+  db:"6b1172650029cbc8c29d",scores:"6b11730d00145cf6b973",users:"6b1175d6002dd2937168",room:"class3"};
+const S={len:25,phase:1,left:25*60,running:false,timer:null,period:"D"};
+const DB={
+  get day(){return new Date().toISOString().slice(0,10).replace(/-/g,'')},
+  get week(){const d=new Date();const s=new Date(d.getFullYear(),0,1);
+    const w=Math.ceil((((d-s)/86400000)+s.getDay()+1)/7);
+    return d.getFullYear()+"W"+String(w).padStart(2,"0")},
+  get month(){return new Date().toISOString().slice(0,7).replace(/-/g,'')}
+};
+function ls(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function bucket(p){return p==="D"?("D"+DB.day):p==="M"?("M"+DB.month):("W"+DB.week)}
+
+function fmt(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")}
+function render(){
+  document.getElementById("timer").textContent=fmt(S.left);
+  document.getElementById("phase").textContent=
+    S.phase===1?(S.running?"学习进行中":"准备学习"):(S.running?"休息中":"准备休息");
+  document.getElementById("btnMain").textContent=S.running?"暂停":(S.phase===1?"开始学习":"开始休息");
+  const d=ls("sh_day",{});
+  document.getElementById("sMin").textContent=d.m||0;
+  document.getElementById("sPomo").textContent=d.p||0;
+  document.getElementById("sPts").textContent=d.pt||0;
+}
+function setLen(m){if(S.running)return;S.len=m;S.left=m*60;S.phase=1;render()}
+function toggle(){
+  if(S.running){clearInterval(S.timer);S.running=false;render();return}
+  S.running=true;
+  S.timer=setInterval(()=>{
+    if(document.visibilityState!=="visible") return;   // 切走就停表
+    S.left--;
+    if(S.left<=0){finish();return}
+    render();
+  },1000);
+  render();
+}
+function finish(){
+  clearInterval(S.timer);S.running=false;
+  const d=ls("sh_day",{});
+  if(S.phase===1){
+    d.m=(d.m||0)+S.len; d.p=(d.p||0)+1; d.pt=(d.pt||0)+S.len+15;
+    ss("sh_day",d);
+    S.phase=2;S.left=5*60;
+  }else{
+    S.phase=1;S.left=S.len*60;
+  }
+  render();
+  try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+}
+function resetTimer(){clearInterval(S.timer);S.running=false;S.phase=1;S.left=S.len*60;render()}
+
+function tab(i,el){
+  document.querySelectorAll(".page").forEach((p,k)=>p.classList.toggle("on",k===i));
+  document.querySelectorAll(".tabs a").forEach(a=>a.classList.remove("on"));
+  el.classList.add("on");
+  if(i===1)loadRank();
+}
+
+function setPeriod(p,el){
+  S.period=p;
+  document.querySelectorAll(".seg button").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  loadRank();
+}
+
+async function api(path,opt){
+  const r=await fetch(CFG.ep+path,{
+    ...opt,
+    headers:{"X-Appwrite-Project":CFG.proj,"Content-Type":"application/json",...(opt&&opt.headers||{})}
+  });
+  const t=await r.text();
+  let j=null;try{j=JSON.parse(t)}catch(e){}
+  return {code:r.status,json:j,text:t};
+}
+
+async function loadRank(){
+  const box=document.getElementById("rankList");
+  const msg=document.getElementById("rankMsg");
+  box.innerHTML='<div class="hint">加载中…</div>';msg.textContent="";
+  try{
+    const bk=bucket(S.period);
+    const q=encodeURIComponent(JSON.stringify({method:"limit",values:[200]}));
+    const rs=await api("/tablesdb/"+CFG.db+"/tables/"+CFG.scores+"/rows?queries[]="+q);
+    const ru=await api("/tablesdb/"+CFG.db+"/tables/"+CFG.users+"/rows?queries[]="+q);
+    if(rs.code>=400||ru.code>=400){box.innerHTML="";msg.textContent="读取失败："+(rs.text||ru.text).slice(0,160);return}
+    const pts={};
+    (rs.json.rows||[]).forEach(r=>{
+      if(r.room!==CFG.room||r.week!==bk)return;
+      const v=r.minutes|0;
+      if(!(r.nick in pts)||v>pts[r.nick])pts[r.nick]=v;
+    });
+    const names=(ru.json.rows||[]).map(r=>r.username).filter(Boolean);
+    const list=names.map(n=>({n,v:pts[n]||0})).sort((a,b)=>b.v-a.v);
+    if(!list.length){box.innerHTML='<div class="hint">还没有账号</div>';return}
+    const me=ls("sh_user","");
+    box.innerHTML=list.slice(0,30).map((x,i)=>
+      '<div class="rank'+(x.n===me?' me':'')+'"><div class="no">'+(i+1)+'</div>'+
+      '<div class="nm">'+x.n+'</div><div class="pt">'+x.v+' 分</div></div>').join("");
+    msg.textContent=bk;
+  }catch(e){
+    box.innerHTML="";msg.textContent="连不上："+e.message;
+  }
+}
+
+async function login(){
+  const u=document.getElementById("accUser").value.trim();
+  const p=document.getElementById("accPass").value;
+  const m=document.getElementById("accMsg");
+  if(!u||!p){m.textContent="账号和密码都要填";return}
+  m.textContent="登录中…";
+  try{
+    const q=encodeURIComponent(JSON.stringify({method:"equal",attribute:"username",values:[u]}));
+    const r=await api("/tablesdb/"+CFG.db+"/tables/"+CFG.users+"/rows?queries[]="+q);
+    if(r.code>=400){m.textContent="查询失败 HTTP "+r.code;return}
+    const row=(r.json.rows||[])[0];
+    if(!row){m.textContent="没有这个账号（账号要在安卓版里注册）";return}
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(row.salt+p));
+    const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    if(hex!==row.hash){m.textContent="密码不对";return}
+    ss("sh_user",u);m.textContent="已登录："+u;loadRank();
+  }catch(e){m.textContent="连不上："+e.message}
+}
+function logout(){ss("sh_user","");document.getElementById("accMsg").textContent="已退出"}
+
+let awayAt=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+    awayAt=Date.now();
+  }else{
+    if(awayAt && Date.now()-awayAt>10000 && S.running){
+      clearInterval(S.timer);S.running=false;S.left=S.len*60;S.phase=1;
+      ss("sh_void",(ls("sh_void",0)||0)+1);
+      alert("你离开了超过 10 秒，本轮作废，不计分。");
+      render();
+    }
+    awayAt=0;
+  }
+});
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+render();
+</script>
+</body>
+</html>
