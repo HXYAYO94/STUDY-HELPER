@@ -8,10 +8,10 @@
 
 打开仓库的 GitHub Pages 地址，或直接下载 `StudyHelper.apk`。
 
-当前版本 6.2，SHA256：
+当前版本 6.4，SHA256：
 
 ```
-d4dfafe83bf49c9183de7fe694a4dd9a855ee3fda1558308a319acb126363fa5
+23bc0e0b91f32f8f5e7a842fe6be9861c15eb32c382e527404cb315718941513
 ```
 
 ## 功能
