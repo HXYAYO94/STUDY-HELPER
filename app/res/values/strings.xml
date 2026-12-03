@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Study Helper</string>
+    <string name="acc_desc">拦截哔哩哔哩的竖屏小视频页：检测到就自动返回首页。只在 B站 前台时工作，不读取其它应用。</string>
+</resources>
