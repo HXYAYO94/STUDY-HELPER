@@ -4,8 +4,8 @@
 
 ## 下载
 
-- 安卓：`StudyHelper.apk`（8.0 以上）
-- 下载地址：https://gh-proxy.com/https://github.com/HXYAYO94/STUDY-HELPER/raw/main/StudyHelper.apk
+- 安卓：`StudyHelper-6.213.apk`（8.0 以上）
+- 下载地址：https://gh-proxy.com/https://github.com/HXYAYO94/STUDY-HELPER/raw/main/StudyHelper-6.213.apk
 - iPhone：打开 `web/index.html`（这是网页版，只有番茄钟和排行榜，**没有拦截能力**）
   - 由于功能比安卓少，iPhone 端积分规则以后会适当上调（同样的学习时长给更多分），具体方案后续平衡
 
