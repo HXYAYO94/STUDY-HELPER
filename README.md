@@ -4,8 +4,10 @@
 
 ## 下载
 
-- 安卓：`StudyHelper-6.213.apk`（8.0 以上）
-- 下载地址：https://gh-proxy.com/https://github.com/HXYAYO94/STUDY-HELPER/raw/main/StudyHelper-6.213.apk
+- 安卓：`StudyHelper.apk`（当前版本 v6.256，8.0 以上）
+- 每次更新都覆盖同名 `StudyHelper.apk`，下载链接固定不变
+- SHA256：`578920ff1bb7a1b6db04e24142d4a3c88cc156b5afef82ef97236174aac9ea28`
+- 下载地址：https://gh-proxy.com/https://github.com/HXYAYO94/STUDY-HELPER/raw/main/StudyHelper.apk
 - iPhone：打开 `web/index.html`（这是网页版，只有番茄钟和排行榜，**没有拦截能力**）
   - 由于功能比安卓少，iPhone 端积分规则以后会适当上调（同样的学习时长给更多分），具体方案后续平衡
 
@@ -23,7 +25,7 @@
 
 ## 版本
 
-v6.212
+v6.256
 
 ## 开源
 
